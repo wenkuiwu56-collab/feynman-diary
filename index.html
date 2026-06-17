@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="费曼日记" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <title>费曼日记 · Feynman Diary</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Feynman Diary</p>
+        <h1>把今天记下来，把“不懂”也记下来。</h1>
+        <p class="subtitle">日记不是流水账，疑问也不是麻烦。它们是你脑子里真正发光的地方。</p>
+      </div>
+      <div class="today-card">
+        <span id="todayWeek">今天</span>
+        <strong id="todayDate">--</strong>
+        <small id="todayCount">0 篇日记 · 0 个疑问</small>
+      </div>
+    </header>
+
+    <section id="installBox" class="install-box" hidden>
+      <div>
+        <strong>安装到手机桌面</strong>
+        <p>点一下安装后，它就会像普通 App 一样出现在桌面，支持离线打开。</p>
+      </div>
+      <button id="installApp" class="primary">安装 App</button>
+    </section>
+
+    <nav class="tabs" aria-label="主导航">
+      <button class="tab active" data-tab="write">记录</button>
+      <button class="tab" data-tab="diary">日记</button>
+      <button class="tab" data-tab="questions">疑问</button>
+      <button class="tab" data-tab="review">回看</button>
+      <button class="tab" data-tab="data">数据</button>
+    </nav>
+
+    <main>
+      <section id="write" class="panel active">
+        <div class="grid two">
+          <article class="card">
+            <div class="section-title">
+              <h2>写日记</h2>
+              <span>Daily Log</span>
+            </div>
+            <label>标题</label>
+            <input id="diaryTitle" placeholder="例如：今天被一个小问题卡住了" />
+            <label>心情</label>
+            <select id="diaryMood">
+              <option>平静</option>
+              <option>开心</option>
+              <option>疲惫</option>
+              <option>焦虑</option>
+              <option>兴奋</option>
+              <option>低落</option>
+              <option>困惑</option>
+            </select>
+            <label>正文</label>
+            <textarea id="diaryBody" rows="9" placeholder="今天发生了什么？我注意到了什么？有什么细节值得以后回看？"></textarea>
+            <label>标签</label>
+            <input id="diaryTags" placeholder="学习, 睡眠, 实验, 生活" />
+            <button id="saveDiary" class="primary">保存日记</button>
+          </article>
+
+          <article class="card accent-card">
+            <div class="section-title">
+              <h2>写下一个疑问</h2>
+              <span>Feynman Question</span>
+            </div>
+            <label>我今天疑惑的是</label>
+            <textarea id="questionText" rows="3" placeholder="例如：为什么我睡够了还是困？为什么这个公式能这样变形？"></textarea>
+            <label>触发它的场景</label>
+            <input id="questionTrigger" placeholder="在哪看到/想到/遇到的？" />
+            <label>我现在的猜想</label>
+            <textarea id="questionGuess" rows="3" placeholder="先别怕错，写下你的第一反应。"></textarea>
+            <label>我打算怎么验证</label>
+            <input id="questionNext" placeholder="查资料 / 做实验 / 问老师 / 画图推导" />
+            <label>标签</label>
+            <input id="questionTags" placeholder="生化, 睡眠, 酿酒, 数学" />
+            <button id="saveQuestion" class="primary">保存疑问</button>
+          </article>
+        </div>
+
+        <article class="card prompt-card">
+          <div class="section-title">
+            <h2>今天的费曼提示</h2>
+            <button id="newPrompt" class="ghost">换一个</button>
+          </div>
+          <p id="promptText" class="prompt-text"></p>
+        </article>
+      </section>
+
+      <section id="diary" class="panel">
+        <div class="toolbar">
+          <input id="diarySearch" placeholder="搜索日记标题、正文、标签" />
+          <button id="clearDiarySearch" class="ghost">清空</button>
+        </div>
+        <div id="diaryList" class="list"></div>
+      </section>
+
+      <section id="questions" class="panel">
+        <div class="toolbar">
+          <input id="questionSearch" placeholder="搜索疑问、猜想、标签" />
+          <select id="questionStatusFilter">
+            <option value="all">全部状态</option>
+            <option value="open">未解决</option>
+            <option value="exploring">探索中</option>
+            <option value="answered">已解释</option>
+          </select>
+        </div>
+        <div id="questionList" class="list"></div>
+      </section>
+
+      <section id="review" class="panel">
+        <div class="grid two">
+          <article class="card">
+            <div class="section-title">
+              <h2>随机回看一个未解决疑问</h2>
+              <button id="pickRandom" class="ghost">抽一个</button>
+            </div>
+            <div id="randomQuestion" class="empty">还没有未解决疑问。去记录一个“不懂”吧。</div>
+          </article>
+          <article class="card">
+            <div class="section-title">
+              <h2>费曼解释模板</h2>
+              <span>Explain Simply</span>
+            </div>
+            <p class="muted">选一个疑问，试着用这四步写：</p>
+            <ol class="feynman-list">
+              <li>我以为我懂的是：</li>
+              <li>但我说不清的是：</li>
+              <li>用小学生能懂的话解释：</li>
+              <li>还剩下的漏洞：</li>
+            </ol>
+          </article>
+        </div>
+        <article class="card stats-card">
+          <div class="section-title">
+            <h2>记录统计</h2>
+            <span>Stats</span>
+          </div>
+          <div id="stats" class="stats"></div>
+        </article>
+      </section>
+
+      <section id="data" class="panel">
+        <article class="card">
+          <div class="section-title">
+            <h2>导出 / 导入</h2>
+            <span>Local First</span>
+          </div>
+          <p class="muted">数据默认保存在当前浏览器本地。换手机、清缓存、换浏览器前，建议先导出。</p>
+          <div class="button-row">
+            <button id="exportJson" class="primary">导出 JSON</button>
+            <button id="exportMarkdown" class="ghost">导出 Markdown</button>
+            <label class="file-button">
+              导入 JSON
+              <input id="importJson" type="file" accept="application/json" hidden />
+            </label>
+            <button id="wipeData" class="danger">清空全部数据</button>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <template id="entryTemplate">
+    <article class="entry">
+      <div class="entry-head">
+        <div>
+          <h3></h3>
+          <small></small>
+        </div>
+        <div class="entry-actions"></div>
+      </div>
+      <p class="entry-body"></p>
+      <div class="tag-row"></div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
